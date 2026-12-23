@@ -12,6 +12,11 @@ Les builds Xcode conservent leur exception native ; aucune émulation Linux ne l
 remplace. Le budget Actions bloque tout dépassement payant à 0 $ : le quota inclus
 épuisé suspend les jobs hébergés, sans repli automatique payant.
 
+Les branches écrites par un automate (préfixe `serveurs/`) sont contrôlées sur une VM
+`ubuntu-24.04` éphémère, jamais sur le pool partagé : un job les y envoie avec
+l'expression exacte `JETABLE` de `check_runner_policy.py`. Toute autre expression reste
+refusée.
+
 Les exceptions sont centralisées dans
 `.github/runner-policy-exceptions.json`. Chacune nomme le dépôt, le workflow,
 le job, sa justification et sa date d'expiration. Une exception expirée fait
