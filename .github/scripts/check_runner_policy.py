@@ -36,6 +36,9 @@ def mapping(loader, node, deep=False):
 
 WorkflowLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, mapping)
 SHA = re.compile(r'^[0-9a-f]{40}$')
+# Branches « serveurs/* », écrites par un automate : une machine GitHub jetable. Toutes les autres : le pool partagé.
+JETABLE = ("${{ startsWith(github.head_ref, 'serveurs/') && 'ubuntu-24.04' "
+           "|| fromJSON('[\"self-hosted\",\"venalabs-ci\"]') }}")
 
 
 def load_exceptions(path, repository):
@@ -101,7 +104,7 @@ def scan_workflow(path, exceptions):
             if isinstance(runner, dict):
                 runner = runner.get('labels')
             labels = runner if isinstance(runner, list) else [runner]
-            shared = 'self-hosted' in labels and 'venalabs-ci' in labels
+            shared = 'self-hosted' in labels and 'venalabs-ci' in labels or runner == JETABLE
             approved = runner in exception.get('allowed_hosted_labels', []) if isinstance(runner, str) else False
             dedicated = labels == exception.get('allowed_self_hosted_labels')
             if not shared and not approved and not dedicated:

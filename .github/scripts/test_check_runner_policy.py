@@ -33,6 +33,12 @@ class PolicyTests(unittest.TestCase):
     def test_dynamic_runner_refused(self):
         self.assertTrue(self.scan(self.job('    runs-on: ${{ matrix.runner }}\n')))
 
+    def test_automated_branches_on_a_disposable_machine(self):
+        self.assertEqual([], self.scan(self.job(f'    runs-on: {policy.JETABLE}\n')))
+        for ancien, nouveau in (("'serveurs/'", "''"), ('ubuntu-24.04', 'ubuntu-latest'), ('venalabs-ci', 'autre'),
+                                ('startsWith', 'endsWith')):
+            self.assertTrue(self.scan(self.job(f'    runs-on: {policy.JETABLE.replace(ancien, nouveau)}\n')))
+
     def test_exact_hosted_exception(self):
         exception = [{'workflow':'ci.yml','job':'test','allowed_hosted_labels':['ubuntu-slim']}]
         self.assertEqual([], self.scan(self.job('    runs-on: ubuntu-slim\n'), exception))
